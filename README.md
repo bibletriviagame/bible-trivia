@@ -3,7 +3,9 @@
 A Bible quiz game that runs in any web browser.
 
 - **Today's challenge:** 10 questions (4 easy, 3 medium, 3 hard), the same set all day and a new set each day. Only your first try of the day is saved; replays are just for fun. There is no streak counter and no record of missed days.
-- **Practice:** choose topics (Life of Jesus, Women of the Bible, Fathers and sons, Wars and battles, Prophecy and fulfillment), or none to mix everything, and a difficulty (mixed, easy, medium or hard). Life of Jesus can be narrowed to one part of His life, such as Healings or Words from the cross. Prophecy and fulfillment can be narrowed to Fulfilled in Jesus, Fulfilled in Israel's history, or Jesus' own predictions. All topics are open from the start. Practice has a **Look it up** button that opens the chapter holding the answer (no highlight). Using it gives half points and no speed bonus.
+- **The menu (☰, top right):** Home, Play by book, Play by topic, Bible map (coming later) and Settings. The start screen keeps only Today's challenge, a **Play again** button for your last practice choice, and **Choose a book or topic**, which opens the menu.
+- **Play by book:** the 66 books in seven groups (The Law, History, Poetry and Wisdom, Prophets, Gospels and Acts, Letters, Revelation). Tap a group to open it, then tap a book, or **Play all of** the group. **Find a book** searches by name. Books without questions yet are faded and say "Coming soon". A question's book comes from its reference, so a new question shows up under its book automatically.
+- **Practice by topic:** choose topics (Life of Jesus, Women of the Bible, Fathers and sons, Wars and battles, Prophecy and fulfillment), or none to mix everything, and a difficulty (mixed, easy, medium or hard). Life of Jesus can be narrowed to one part of His life, such as Healings or Words from the cross. Prophecy and fulfillment can be narrowed to Fulfilled in Jesus, Fulfilled in Israel's history, or Jesus' own predictions. All topics are open from the start. Practice has a **Look it up** button that opens the chapter holding the answer (no highlight). Using it gives half points and no speed bonus.
 - **Built-in Bible:** after each answer the game shows the verse, and **Read all of…** opens the whole chapter with the answer highlighted. The arrows move to the previous or next chapter. References in the end-of-round list open too.
 
 ## Question rules
@@ -26,6 +28,7 @@ A Bible quiz game that runs in any web browser.
 | `data/questions-jesus.js` | Life of Jesus questions | add or fix questions |
 | `data/questions-topics.js` | Women, Fathers and sons, Wars and battles | add or fix questions |
 | `data/questions-prophecy.js` | Prophecy and fulfillment | add or fix questions |
+| `data/questions-genesis.js` | Genesis, written section by section (now: chapters 1–11) | add or fix Genesis questions |
 | `tools/check-questions.js` | Checks every answer against its verse (run `node tools/check-questions.js`) | |
 | `data/bible/BSB/` | The full Berean Standard Bible, one file per book (public domain, from BereanBible.com) | add a translation (new folder) |
 | `data/bible/books.js` | The 66 books in order, with chapter counts | |
@@ -37,12 +40,12 @@ A Bible quiz game that runs in any web browser.
 
 - Easy 10 points, medium 20, hard 30 (set in `js/config.js`).
 - Speed bonus: up to half the points again. It steps down every 4 seconds and is gone after 20 (for example +10, +8, +6, +4, +2). It is never a time limit: you can take as long as you like and still get full points.
-- Relaxed pace (on the start screen) turns off the timer and the speed bonus.
+- Relaxed pace (in Settings) turns off the timer and the speed bonus.
 - Your best score is saved in the browser on that device.
 
 ## Switching translations
 
-Questions only store a reference such as `"John 3:16"`, never the verse words, so changing translation never touches the questions. To add another translation (for example the World English Bible), put its book files in `data/bible/WEB/` and add it to `TRANSLATIONS` in `js/config.js`. A translation menu appears on the start screen once there is more than one. The first one listed is the default (currently BSB).
+Questions only store a reference such as `"John 3:16"`, never the verse words, so changing translation never touches the questions. To add another translation (for example the World English Bible), put its book files in `data/bible/WEB/` and add it to `TRANSLATIONS` in `js/config.js`. The translation menu is in Settings. The first one listed is the default (currently BSB).
 
 ## Playing it on your own computer
 

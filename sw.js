@@ -16,7 +16,7 @@ const CORE = [
   "./", "index.html", "style.css", "manifest.json",
   "js/config.js", "js/bible.js", "js/game.js",
   "data/topics.js", "data/questions.js", "data/questions-jesus.js",
-  "data/questions-topics.js", "data/questions-prophecy.js",
+  "data/questions-topics.js", "data/questions-prophecy.js", "data/questions-genesis.js",
   "data/bible/books.js",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"
 ];

@@ -23,6 +23,7 @@
     topics: store.get("topics", []),      // chosen topic ids; none chosen = every question
     parts: store.get("parts", { jesus: store.get("part", "") }), // chosen part of each topic, "" = all of it
     translation: store.get("translation", C.TRANSLATIONS[0].id),
+    pick: null,    // what this practice round is about: a book or group of books, or topics
     hinted: false, // did the player use "Look it up" on this question?
     round: [],     // the questions picked for this round, with mixed-up answers
     i: 0,          // which question we are on
@@ -72,37 +73,70 @@
     return p ? `${t.name} \u00b7 ${p.name}` : t.name;
   }
 
-  // Does a question's topic tag match what the player chose?
-  function matches(tag) {
+  // ── What the player chose to practice ──
+  // A "pick" is either
+  //   { kind: "book",  books: ["Genesis"], name: "Genesis", level }  (one book or a group of books)
+  //   { kind: "topic", topics: ["women"], parts: {}, level }          (no topics = every question)
+
+  // Which book a question comes from, from its reference ("Acts 9:3" -> "Acts")
+  const bookOf = q => (Bible.parse(q.ref) || {}).book;
+
+  // Psalms is stored as "Psalm" (as in "Psalm 23:1"), but the book is called Psalms
+  const bookName = name => name === "Psalm" ? "Psalms" : name;
+
+  // Does a question's topic tag match the chosen topics?
+  function matches(tag, pick) {
     const [main, sub] = tag.split(":");
-    return state.topics.includes(main) && (!state.parts[main] || sub === state.parts[main]);
+    return pick.topics.includes(main) && (!pick.parts[main] || sub === pick.parts[main]);
   }
 
-  // The questions that fit the chosen topics and difficulty
-  function practicePool() {
+  // The questions that fit a pick (and its difficulty)
+  function practicePool(pick) {
     return window.QUESTIONS.filter(q =>
-      (state.level === "mixed" || q.level === state.level) &&
-      (!state.topics.length || (q.topics || []).some(matches)));
+      (pick.level === "mixed" || q.level === pick.level) &&
+      (pick.kind === "book" ? pick.books.includes(bookOf(q)) :
+        !pick.topics.length || (q.topics || []).some(t => matches(t, pick))));
+  }
+
+  // The topics chosen right now on the Play by topic page
+  const topicPick = () => ({ kind: "topic", topics: [...state.topics], parts: { ...state.parts }, level: state.level });
+
+  // A short name for a pick, like "Genesis" or "Women of the Bible + Wars and battles"
+  function pickName(pick) {
+    if (pick.kind === "book") return pick.name;
+    if (!pick.topics.length) return "All topics";
+    return pick.topics.map(t => topicName(pick.parts[t] ? t + ":" + pick.parts[t] : t)).join(" + ");
   }
 
   // The label shown above a question: its topic if it has one, otherwise its category
   function labelFor(q) {
     const tags = q.topics || [];
-    const tag = tags.find(t => state.mode === "practice" && state.topics.length && matches(t)) || tags[0];
-    return tag ? topicName(tag) : (q.category || "");
+    const p = state.pick;
+    const tag = tags.find(t => state.mode === "practice" && p && p.kind === "topic" && p.topics.length && matches(t, p)) || tags[0];
+    const label = tag ? topicName(tag) : (q.category || "");
+    // When playing a group of books, also say which book the question is from
+    if (state.mode === "practice" && p && p.kind === "book" && p.books.length > 1) return bookName(bookOf(q)) + (label ? ` \u00b7 ${label}` : "");
+    return label;
   }
 
-  // A short key for the best score of this exact choice of topics and difficulty
-  const bestKey = () => "best." + state.level + (state.topics.length ? "." + [...state.topics].sort().map(t => state.parts[t] ? t + ":" + state.parts[t] : t).join("+") : "");
+  // A short key for the best score of this exact choice and difficulty
+  // (topic keys are unchanged from earlier versions, so old best scores still count)
+  function bestKey(pick) {
+    if (pick.kind === "book") return "best." + pick.level + ".book." + pick.name;
+    return "best." + pick.level + (pick.topics.length ? "." + [...pick.topics].sort().map(t => pick.parts[t] ? t + ":" + pick.parts[t] : t).join("+") : "");
+  }
+
+  const SCREENS = ["start", "books", "topicsPage", "settings", "quiz", "end"];
+  const PAGES = ["books", "topicsPage", "settings"]; // the pages opened from the menu
 
   function show(name) {
     state.screen = name;
-    for (const s of ["start", "quiz", "end"]) $(s).hidden = s !== name;
+    for (const s of SCREENS) $(s).hidden = s !== name;
     window.scrollTo(0, 0);
   }
 
-  function bestText() {
-    const b = store.get(bestKey(), 0);
+  function bestText(pick) {
+    const b = store.get(bestKey(pick), 0);
     return b ? `Your best score with these choices: ${b} points` : "";
   }
 
@@ -120,6 +154,7 @@
         else state.topics = state.topics.includes(id) ? state.topics.filter(x => x !== id) : [...state.topics, id];
         store.set("topics", state.topics);
         renderTopics();
+        box.querySelectorAll("button")[id ? TOPICS.findIndex(t => t.id === id) + 1 : 0].focus();
       });
       box.append(b);
     };
@@ -152,12 +187,12 @@
   }
 
   function updatePool() {
-    const n = practicePool().length;
+    const n = practicePool(topicPick()).length;
     $("poolInfo").textContent = n
       ? `${n} question${n === 1 ? "" : "s"} to choose from.` + (n < C.questionsPerRound ? ` This round will have ${n}.` : "")
       : "No questions match yet. Try another difficulty or topic.";
     $("play").disabled = !n;
-    $("best").textContent = bestText();
+    $("best").textContent = bestText(topicPick());
   }
 
   // What the start screen says about today's challenge
@@ -173,6 +208,137 @@
 
   // ── Start screen ──
   function startScreen() {
+    $("dailyInfo").textContent = dailyText();
+    // "Play again" repeats the last practice choice, if there is one
+    const last = store.get("last", null);
+    const n = last ? practicePool(last).length : 0;
+    $("lastBox").hidden = !n;
+    if (n) {
+      $("replay").textContent = `Play ${pickName(last)} (${LEVEL_NAMES[last.level]})`;
+      $("lastBest").textContent = bestText(last);
+    }
+    show("start");
+  }
+
+  // ── Difficulty menus (one on the book page, one on the topic page) ──
+  for (const sel of document.querySelectorAll(".levelPick")) {
+    for (const [v, t] of [["mixed", "Mixed (all levels)"], ["easy", `Easy (${C.points.easy} points a question)`], ["medium", `Medium (${C.points.medium} points a question)`], ["hard", `Hard (${C.points.hard} points a question)`]]) {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = t;
+      sel.append(o);
+    }
+    sel.addEventListener("change", () => {
+      state.level = sel.value;
+      store.set("level", state.level);
+      if (state.screen === "books") renderBooks(); else updatePool();
+    });
+  }
+
+  // ── Play by book ──
+  // The groups, by where they start and end in the list of 66 books
+  const GROUPS = [
+    { name: "The Law", from: "Genesis", to: "Deuteronomy" },
+    { name: "History", from: "Joshua", to: "Esther" },
+    { name: "Poetry and Wisdom", from: "Job", to: "Song of Solomon" },
+    { name: "Prophets", from: "Isaiah", to: "Malachi" },
+    { name: "Gospels and Acts", from: "Matthew", to: "Acts" },
+    { name: "Letters", from: "Romans", to: "Jude" },
+    { name: "Revelation", from: "Revelation", to: "Revelation" }
+  ].map(g => {
+    const names = Bible.books.map(b => b.name);
+    return { ...g, books: names.slice(names.indexOf(g.from), names.indexOf(g.to) + 1) };
+  });
+
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+  function renderBooks() {
+    $("levelBooks").value = state.level;
+    const open = new Set([...document.querySelectorAll(".group[open]")].map(d => d.dataset.name));
+    const box = $("groups");
+    box.innerHTML = "";
+    // How many questions each book has: at the chosen difficulty, and at any
+    const all = {}, now = {};
+    for (const q of window.QUESTIONS) {
+      const b = bookOf(q);
+      all[b] = (all[b] || 0) + 1;
+      if (state.level === "mixed" || q.level === state.level) now[b] = (now[b] || 0) + 1;
+    }
+    for (const g of GROUPS) {
+      const d = document.createElement("details");
+      d.className = "group";
+      d.dataset.name = g.name;
+      d.open = open.has(g.name);
+      const total = g.books.reduce((n, b) => n + (now[b] || 0), 0);
+      const sum = document.createElement("summary");
+      const span = document.createElement("span");
+      const title = document.createElement("b");
+      title.textContent = g.name;
+      const info = document.createElement("small");
+      const range = g.books.length > 1 ? `${bookName(g.from)} to ${bookName(g.to)}` : "1 book";
+      info.textContent = `${range} \u00b7 ` + (total ? plural(total, "question") : "Coming soon");
+      span.append(title, info);
+      sum.append(span);
+      const body = document.createElement("div");
+      body.className = "groupBody";
+      if (total && g.books.length > 1) {
+        const allBtn = document.createElement("button");
+        allBtn.className = "ghost playAll";
+        allBtn.textContent = `Play all of ${g.name}`;
+        allBtn.addEventListener("click", () => newRound({ kind: "book", books: g.books, name: g.name, level: state.level }));
+        body.append(allBtn);
+      }
+      const list = document.createElement("div");
+      list.className = "bookList";
+      for (const b of g.books) {
+        const btn = document.createElement("button");
+        btn.className = "bookRow";
+        btn.dataset.find = bookName(b).toLowerCase();
+        const name = document.createElement("span");
+        name.textContent = bookName(b);
+        const count = document.createElement("small");
+        if (now[b]) count.textContent = plural(now[b], "question");
+        else count.textContent = all[b] ? "None at this difficulty" : "Coming soon";
+        btn.disabled = !now[b];
+        btn.append(name, count);
+        btn.addEventListener("click", () => newRound({ kind: "book", books: [b], name: bookName(b), level: state.level }));
+        list.append(btn);
+      }
+      body.append(list);
+      d.append(sum, body);
+      box.append(d);
+    }
+    findBook();
+  }
+
+  // "Find a book": show only the books whose names match what was typed
+  function findBook() {
+    const want = $("findBook").value.trim().toLowerCase().replace(/\s+/g, " ");
+    let any = false;
+    for (const d of document.querySelectorAll(".group")) {
+      let hits = 0;
+      for (const row of d.querySelectorAll(".bookRow")) {
+        const hit = !want || row.dataset.find.includes(want) || row.dataset.find.replace(/ /g, "").includes(want.replace(/ /g, ""));
+        row.hidden = !hit;
+        if (hit) hits++;
+      }
+      d.hidden = !hits;
+      const all = d.querySelector(".playAll");
+      if (all) all.hidden = !!want;
+      if (want && hits) d.open = true;
+      if (hits) any = true;
+    }
+    $("noBook").hidden = any;
+  }
+  let searched = false;
+  $("findBook").addEventListener("input", () => {
+    // When the search box is emptied, fold the groups back up
+    if (!$("findBook").value.trim() && searched) for (const d of document.querySelectorAll(".group")) d.open = false;
+    searched = !!$("findBook").value.trim();
+    findBook();
+  });
+
+  // ── Settings ──
+  function renderSettings() {
     $("translation").innerHTML = "";
     for (const t of C.TRANSLATIONS) {
       const o = document.createElement("option");
@@ -181,19 +347,57 @@
     }
     $("translation").value = state.translation;
     $("relaxed").checked = relaxed;
-    $("trBox").hidden = C.TRANSLATIONS.length < 2;
-    $("level").value = state.level;
-    renderTopics();
-    $("dailyInfo").textContent = dailyText();
-    show("start");
+  }
+
+  // ── Opening pages, and the phone's Back button ──
+  function openPage(name, fromHistory) {
+    if (name === "start") { startScreen(); if (!fromHistory) history.replaceState(null, ""); return; }
+    if (name === "books") renderBooks();
+    if (name === "topicsPage") { $("levelTopics").value = state.level; renderTopics(); }
+    if (name === "settings") renderSettings();
+    if (!fromHistory) {
+      // Opening a page from another page replaces it, so Back always returns to the start screen
+      if (PAGES.includes(state.screen)) history.replaceState({ page: name }, "");
+      else history.pushState({ page: name }, "");
+    }
+    show(name);
+  }
+  window.addEventListener("popstate", e => {
+    if ($("menu").hidden === false) closeMenu(false);
+    const page = e.state && e.state.page;
+    if (page) openPage(page, true);
+    else if (PAGES.includes(state.screen)) startScreen();
+    // During a round, Back does nothing, so a round is never lost by accident
+  });
+  function goBack() {
+    if (history.state && history.state.page) history.back(); else startScreen();
+  }
+
+  // ── Menu ──
+  let menuFrom = null;
+  function openMenu() {
+    menuFrom = document.activeElement;
+    $("menu").hidden = false;
+    document.body.style.overflow = "hidden";
+    for (const b of $("menu").querySelectorAll("[data-go]")) b.toggleAttribute("aria-current", b.dataset.go === state.screen);
+    $("mClose").focus();
+  }
+  function closeMenu(refocus = true) {
+    $("menu").hidden = true;
+    document.body.style.overflow = "";
+    if (refocus && menuFrom) menuFrom.focus({ preventScroll: true });
   }
 
   const withChoices = (q, rnd) => ({ ...q, choices: shuffle([q.answer, ...q.wrong], rnd) });
 
-  function newRound() {
-    state.mode = "practice";
-    const pool = practicePool();
+  function newRound(pick) {
+    const pool = practicePool(pick);
     if (!pool.length) return;
+    state.mode = "practice";
+    state.pick = pick;
+    store.set("last", pick);
+    // Leaving a menu page for a round: Back no longer goes to that page
+    if (history.state && history.state.page) history.replaceState(null, "");
     state.round = shuffle(pool).slice(0, C.questionsPerRound).map(q => withChoices(q));
     begin();
   }
@@ -394,12 +598,12 @@
       $("again").textContent = "Back to start";
       $("home").hidden = true;
     } else {
-      const key = bestKey();
+      const key = bestKey(state.pick);
       const isBest = state.score > store.get(key, 0);
       if (isBest) store.set(key, state.score);
       if (isBest && state.score) $("summary").textContent += " That's a new best score!";
-      $("endTitle").textContent = "Round complete";
-      $("best2").textContent = isBest ? "" : bestText();
+      $("endTitle").textContent = pickName(state.pick);
+      $("best2").textContent = isBest ? "" : bestText(state.pick);
       $("again").textContent = "Play again";
       $("home").hidden = false;
     }
@@ -425,8 +629,15 @@
   }
 
   // ── Buttons and keys ──
-  $("play").addEventListener("click", newRound);
-  $("again").addEventListener("click", () => state.mode === "daily" ? startScreen() : newRound());
+  $("play").addEventListener("click", () => newRound(topicPick()));
+  $("again").addEventListener("click", () => state.mode === "daily" ? startScreen() : newRound(state.pick));
+  $("replay").addEventListener("click", () => { const last = store.get("last", null); if (last) newRound(last); });
+  $("choose").addEventListener("click", openMenu);
+  for (const b of document.querySelectorAll("[data-menu]")) b.addEventListener("click", openMenu);
+  for (const b of document.querySelectorAll("[data-back]")) b.addEventListener("click", goBack);
+  for (const b of document.querySelectorAll("[data-go]")) b.addEventListener("click", () => { closeMenu(false); openPage(b.dataset.go); });
+  $("mClose").addEventListener("click", () => closeMenu());
+  $("menu").addEventListener("click", e => { if (e.target === $("menu")) closeMenu(); });
   $("daily").addEventListener("click", newDaily);
   $("home").addEventListener("click", startScreen);
   $("next").addEventListener("click", next);
@@ -437,8 +648,8 @@
   $("rPrev").addEventListener("click", () => stepReader(-1));
   $("rNext").addEventListener("click", () => stepReader(1));
   $("translation").addEventListener("change", e => { state.translation = e.target.value; store.set("translation", state.translation); });
-  $("level").addEventListener("change", e => { state.level = e.target.value; store.set("level", state.level); updatePool(); });
   document.addEventListener("keydown", e => {
+    if (!$("menu").hidden) { if (e.key === "Escape") closeMenu(); return; }
     if (!$("reader").hidden) {
       if (e.key === "Escape") closeReader();
       else if (e.key === "ArrowLeft") stepReader(-1);
@@ -457,7 +668,8 @@
     if (saved && saved.round && saved.round.length) {
       state = { ...state, ...saved };
       if (state.screen === "quiz") { show("quiz"); ask(); return; }
-      if (state.screen === "end") { finish(); return; }
+      if (state.screen === "end" && (state.mode === "daily" || state.pick)) { finish(); return; }
+      if (PAGES.includes(state.screen)) { openPage(state.screen, true); return; }
     }
     startScreen();
   }

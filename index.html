@@ -22,6 +22,7 @@
 
   <!-- START SCREEN -->
   <section id="start" class="screen">
+    <button class="menuBtn onScene" data-menu aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <svg class="scene" viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17607a"/><stop offset="1" stop-color="#ff9b6a"/></linearGradient>
@@ -50,30 +51,74 @@
 
       <div class="mode">
         <h2>Practice</h2>
-        <p class="sub">Choose one topic or several. Choose none to mix every question.</p>
-        <div id="topics" class="chips" role="group" aria-label="Topics"></div>
-        <div id="parts"></div>
-        <label for="level">Difficulty</label>
-        <select id="level">
-          <option value="mixed">Mixed (all levels)</option>
-          <option value="easy">Easy (10 points a question)</option>
-          <option value="medium">Medium (20 points a question)</option>
-          <option value="hard">Hard (30 points a question)</option>
-        </select>
-        <p id="poolInfo" class="sub"></p>
-        <button id="play" class="ghost">Start practice round</button>
-        <p class="best" id="best"></p>
+        <div id="lastBox">
+          <p class="sub">Pick up where you left off:</p>
+          <button id="replay" class="primary"></button>
+          <p class="best" id="lastBest"></p>
+        </div>
+        <button id="choose" class="ghost">Choose a book or topic</button>
       </div>
+    </div>
+  </section>
 
+  <!-- PLAY BY BOOK -->
+  <section id="books" class="screen" hidden>
+    <header class="top">
+      <button class="back" data-back>&lsaquo; Back</button>
+      <h1>Play by book</h1>
+      <button class="menuBtn" data-menu aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+    <div class="card">
+      <label for="levelBooks">Difficulty</label>
+      <select id="levelBooks" class="levelPick"></select>
+      <label for="findBook">Find a book</label>
+      <input type="search" id="findBook" placeholder="For example, Ruth or 1 John" autocomplete="off">
+      <p id="noBook" class="sub" hidden>No book has that name. Check the spelling, or try the first few letters.</p>
+      <p class="sub" id="booksNote">Tap a group to open it. Books marked "Coming soon" don't have questions yet.</p>
+      <div id="groups"></div>
+    </div>
+  </section>
+
+  <!-- PLAY BY TOPIC -->
+  <section id="topicsPage" class="screen" hidden>
+    <header class="top">
+      <button class="back" data-back>&lsaquo; Back</button>
+      <h1>Play by topic</h1>
+      <button class="menuBtn" data-menu aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+    <div class="card">
+      <p class="sub">Choose one topic or several. Choose "All topics" to mix every question.</p>
+      <div id="topics" class="chips" role="group" aria-label="Topics"></div>
+      <div id="parts"></div>
+      <label for="levelTopics">Difficulty</label>
+      <select id="levelTopics" class="levelPick"></select>
+      <p id="poolInfo" class="sub"></p>
+      <button id="play" class="primary">Start a round</button>
+      <p class="best" id="best"></p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen" hidden>
+    <header class="top">
+      <button class="back" data-back>&lsaquo; Back</button>
+      <h1>Settings</h1>
+      <button class="menuBtn" data-menu aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+    <div class="card">
       <label class="check" for="relaxed">
         <input type="checkbox" id="relaxed">
         <span>Relaxed pace: no timer and no speed bonus</span>
       </label>
+      <p class="sub">With this on, you answer at your own pace and get the normal points for every right answer.</p>
 
       <div id="trBox">
         <label for="translation">Bible translation for verses</label>
         <select id="translation"></select>
+        <p class="sub">More translations can be added later.</p>
       </div>
+
+      <p class="sub note">Your scores and choices are saved on this device only.</p>
     </div>
   </section>
 
@@ -117,6 +162,23 @@
 
 </main>
 
+<!-- MENU: slides in from the side -->
+<div id="menu" class="menu" hidden>
+  <div class="menuPanel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <header class="menuHead">
+      <h2 id="menuTitle">Menu</h2>
+      <button id="mClose" class="rclose">Close</button>
+    </header>
+    <nav class="menuList">
+      <button data-go="start">Home</button>
+      <button data-go="books">Play by book<small>Choose a book, or a group like the Law or the Prophets</small></button>
+      <button data-go="topicsPage">Play by topic<small>Life of Jesus, Women of the Bible and more</small></button>
+      <button disabled>Bible map<small>Coming later</small></button>
+      <button data-go="settings">Settings<small>Relaxed pace and Bible translation</small></button>
+    </nav>
+  </div>
+</div>
+
 <!-- BIBLE READER: opens on top of the game -->
 <div id="reader" class="reader" role="dialog" aria-modal="true" aria-labelledby="rTitle" hidden>
   <header class="rbar">
@@ -138,6 +200,7 @@
 <script src="data/questions-jesus.js"></script>
 <script src="data/questions-topics.js"></script>
 <script src="data/questions-prophecy.js"></script>
+<script src="data/questions-genesis.js"></script>
 <script src="data/bible/books.js"></script>
 <script src="js/bible.js"></script>
 <script src="js/game.js"></script>

@@ -112,3 +112,59 @@ blockquote cite{display:block;font:700 14px "Nunito Sans",system-ui,sans-serif;c
 .chips button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
 :root[data-theme=dark] .chips button[aria-pressed=true]{background:#2a86a0;border-color:#2a86a0}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chips button[aria-pressed=true]{background:#2a86a0;border-color:#2a86a0}}
+
+/* Menu button (three lines) */
+#start{position:relative}
+.menuBtn{width:48px;min-height:48px;padding:0;border-radius:14px;background:#ffffff26;display:grid;place-items:center;flex:none}
+.menuBtn svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.menuBtn.onScene{position:absolute;top:12px;right:12px;z-index:1;background:#0003}
+
+/* Page header: Back, title, menu */
+.top{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:14px}
+.top h1{flex:1;margin:0;font-size:clamp(24px,6vw,32px);text-align:center}
+.back{width:auto;min-height:48px;padding:0 14px;background:#ffffff26;color:#fff;flex:none}
+#start .mode:last-child{padding-bottom:4px}
+#lastBox .primary{margin-top:8px}
+#lastBox+#choose{margin-top:12px}
+
+/* Find a book */
+input[type=search]{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--choice);color:var(--ink);min-height:48px}
+input[type=search]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#noBook{margin:10px 0 0}
+#booksNote{margin:14px 0 6px}
+
+/* Book groups that fold out */
+.group{border-top:2px solid var(--line)}
+.group:last-child{border-bottom:2px solid var(--line)}
+.group summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 4px;min-height:56px}
+.group summary::-webkit-details-marker{display:none}
+.group summary::after{content:"";width:10px;height:10px;border-right:3px solid var(--soft);border-bottom:3px solid var(--soft);transform:rotate(45deg);margin:0 6px 4px 0;flex:none;transition:transform .2s}
+.group[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.group summary span{flex:1}
+.group summary b{display:block;font-size:18px}
+.group summary small,.bookRow small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.group summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.groupBody{padding:0 0 14px}
+.groupBody .playAll{margin:0 0 10px}
+.bookList{display:grid;gap:8px}
+.bookRow{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);padding:10px 16px;min-height:52px}
+.bookRow:hover:not(:disabled){border-color:var(--sea)}
+.bookRow small{text-align:right;flex:none}
+.bookRow:disabled{opacity:.5;cursor:default;font-weight:700;background:transparent;border-style:dashed}
+
+/* Menu panel */
+.menu{position:fixed;inset:0;z-index:20;background:#0008;display:flex;justify-content:flex-end}
+.menuPanel{background:var(--card);color:var(--ink);width:min(360px,88vw);height:100%;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) 16px;box-shadow:-10px 0 30px #0004}
+.menuHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.menuHead h2{margin:0}
+.menuHead .rclose{background:var(--choice);color:var(--ink);border:2px solid var(--line)}
+.menuList{display:grid;gap:8px}
+.menuList button{text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);padding:12px 16px;font-size:18px}
+.menuList button:hover:not(:disabled){border-color:var(--sea)}
+.menuList button small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}
+.menuList button:disabled{opacity:.5;cursor:default;border-style:dashed}
+.note{margin-top:24px}
+@media (prefers-reduced-motion:no-preference){
+  .menuPanel{animation:slide .2s ease-out}
+  @keyframes slide{from{transform:translateX(30px);opacity:0}}
+}
