@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bible trivia</title>
+<meta name="claude:search" content="A Bible trivia quiz game. Players answer ten multiple-choice questions about people, places and events in the Bible, earning points for right answers and a bonus for answering quickly, then read the verse behind each answer or open the whole chapter in a built-in Bible reader with the full Berean Standard Bible. Offers a daily challenge and practice rounds at three difficulty levels, with topics such as the life of Jesus, women of the Bible, fathers and sons, and wars and battles, and prophecy and fulfillment. Deep sea-blue game screen with a sunrise over hills and water. Works offline once installed to a phone home screen. Also known as a Bible quiz or scripture trivia.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17607a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bible Trivia">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- START SCREEN -->
+  <section id="start" class="screen">
+    <svg class="scene" viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17607a"/><stop offset="1" stop-color="#ff9b6a"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a86a0"/><stop offset="1" stop-color="#17607a"/></linearGradient>
+      </defs>
+      <rect width="400" height="190" fill="url(#sky)"/>
+      <circle cx="200" cy="128" r="34" fill="#ffd9a8"/>
+      <circle cx="200" cy="128" r="24" fill="#fff1d6"/>
+      <path d="M0 126 C60 92 110 100 160 120 C200 104 250 88 300 108 C340 96 375 104 400 112 V190 H0Z" fill="#c9705a" opacity=".55"/>
+      <path d="M0 140 C70 112 130 118 190 136 C250 120 320 114 400 132 V190 H0Z" fill="#8a4f4a"/>
+      <path d="M0 140 C70 112 130 118 190 136 L190 140Z" fill="#a8615a"/>
+      <rect y="146" width="400" height="44" fill="url(#sea)"/>
+      <path d="M150 156h100M120 166h60M220 166h70M170 176h60" stroke="#ffd9a8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+      <path d="M262 160 q14 10 30 0 l-3 6 h-24z" fill="#3b2a2a"/>
+      <path d="M276 160 V138 l10 14 z" fill="#fff1d6"/>
+    </svg>
+    <div class="card">
+      <h1>Bible trivia</h1>
+      <p class="lede">Every answer can be found in the verse shown after it.</p>
+
+      <div class="mode">
+        <h2>Today's challenge</h2>
+        <p id="dailyInfo">10 questions, mixing easy, medium and hard.</p>
+        <button id="daily" class="primary">Play today's challenge</button>
+      </div>
+
+      <div class="mode">
+        <h2>Practice</h2>
+        <p class="sub">Choose one topic or several. Choose none to mix every question.</p>
+        <div id="topics" class="chips" role="group" aria-label="Topics"></div>
+        <div id="parts"></div>
+        <label for="level">Difficulty</label>
+        <select id="level">
+          <option value="mixed">Mixed (all levels)</option>
+          <option value="easy">Easy (10 points a question)</option>
+          <option value="medium">Medium (20 points a question)</option>
+          <option value="hard">Hard (30 points a question)</option>
+        </select>
+        <p id="poolInfo" class="sub"></p>
+        <button id="play" class="ghost">Start practice round</button>
+        <p class="best" id="best"></p>
+      </div>
+
+      <div id="trBox">
+        <label for="translation">Bible translation for verses</label>
+        <select id="translation"></select>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUESTION SCREEN -->
+  <section id="quiz" class="screen" hidden>
+    <header class="bar">
+      <span id="count">Question 1 of 10</span>
+      <span id="score">0 points</span>
+    </header>
+    <div class="timer" aria-hidden="true"><i id="timer"></i></div>
+    <div class="card">
+      <p class="tag" id="cat"></p>
+      <h2 id="question"></h2>
+      <div id="choices" class="choices"></div>
+      <button id="hint" class="ghost hint">Look it up (half points, no speed bonus)</button>
+      <div id="feedback" class="feedback" hidden>
+        <p id="result"></p>
+        <blockquote id="verse"></blockquote>
+        <button id="chapter" class="ghost">Read the whole chapter</button>
+        <button id="next" class="primary">Next question</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- END SCREEN -->
+  <section id="end" class="screen" hidden>
+    <div class="card">
+      <h1 id="endTitle">Round complete</h1>
+      <p class="big" id="final"></p>
+      <p id="summary"></p>
+      <p class="best" id="best2"></p>
+      <button id="again" class="primary">Play again</button>
+      <button id="home" class="ghost">Back to start</button>
+      <h3>Your answers</h3>
+      <ol id="review" class="review"></ol>
+    </div>
+  </section>
+
+</main>
+
+<!-- BIBLE READER: opens on top of the game -->
+<div id="reader" class="reader" role="dialog" aria-modal="true" aria-labelledby="rTitle" hidden>
+  <header class="rbar">
+    <button id="rPrev" class="rbtn" aria-label="Previous chapter">&lsaquo;</button>
+    <h2 id="rTitle"></h2>
+    <button id="rNext" class="rbtn" aria-label="Next chapter">&rsaquo;</button>
+    <button id="rClose" class="rclose">Close</button>
+  </header>
+  <div id="rBody" class="rbody">
+    <p id="rHelp" class="rhelp"></p>
+    <div id="rText" class="rtext"></div>
+    <p class="rnote">Berean Standard Bible (BSB). Public domain. BereanBible.com</p>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="data/topics.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/questions-jesus.js"></script>
+<script src="data/questions-topics.js"></script>
+<script src="data/questions-prophecy.js"></script>
+<script src="data/bible/books.js"></script>
+<script src="js/bible.js"></script>
+<script src="js/game.js"></script>
+<script>
+  // On a real website, set up the offline helper (sw.js)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+</script>
+</body>
+</html>
