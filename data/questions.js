@@ -17,6 +17,15 @@
 // the verse given in "ref". No questions that need interpretation.
 // Books: the 66 books of the Protestant Bible.
 //
+// Rule for wrong answers: a wrong answer must change the MEANING,
+// not just the wording. It must never be something a person who
+// knows the verse from another translation could pick. So no
+// same-meaning words (eternal / everlasting), no word-order or
+// small-word changes, no spelling or name-form differences
+// (Savior / Saviour, the LORD / Yahweh). Instead change a key word
+// (life -> faith), an idea (not perish -> not be grieved), or a
+// person, place or number. And no confusingly worded questions.
+//
 // The game mixes up the order of the answers each time, so the
 // correct answer can be written first here.
 // ─────────────────────────────────────────────────────────────

@@ -65,6 +65,11 @@
         <p class="best" id="best"></p>
       </div>
 
+      <label class="check" for="relaxed">
+        <input type="checkbox" id="relaxed">
+        <span>Relaxed pace: no timer and no speed bonus</span>
+      </label>
+
       <div id="trBox">
         <label for="translation">Bible translation for verses</label>
         <select id="translation"></select>
@@ -78,7 +83,10 @@
       <span id="count">Question 1 of 10</span>
       <span id="score">0 points</span>
     </header>
-    <div class="timer" aria-hidden="true"><i id="timer"></i></div>
+    <div id="pace" class="pace">
+      <div class="timer" aria-hidden="true"><i id="timer"></i></div>
+      <p id="bonusLabel" class="bonus"></p>
+    </div>
     <div class="card">
       <p class="tag" id="cat"></p>
       <h2 id="question"></h2>

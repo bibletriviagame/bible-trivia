@@ -10,6 +10,7 @@ A Bible quiz game that runs in any web browser.
 
 - Every answer is stated plainly in the verse given as its reference. No questions that need interpretation.
 - Questions come only from the 66 books of the Protestant Bible.
+- Wrong answers must change the meaning, not just the wording, so nobody is marked wrong for knowing a verse from another translation.
 - Prophecy questions use only prophecies whose fulfillment the Bible itself states ("this was to fulfill…", "just as he had said"), or the plain words of a prophecy. Nothing about what a prophecy might mean or point to.
 - The Berean Standard Bible is the default translation.
 
@@ -35,7 +36,8 @@ A Bible quiz game that runs in any web browser.
 ## Scoring
 
 - Easy 10 points, medium 20, hard 30 (set in `js/config.js`).
-- Speed bonus: up to half the points again. It shrinks to 0 over 15 seconds, as shown by the bar at the top.
+- Speed bonus: up to half the points again. It steps down every 4 seconds and is gone after 20 (for example +10, +8, +6, +4, +2). It is never a time limit: you can take as long as you like and still get full points.
+- Relaxed pace (on the start screen) turns off the timer and the speed bonus.
 - Your best score is saved in the browser on that device.
 
 ## Switching translations

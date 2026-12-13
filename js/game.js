@@ -31,7 +31,17 @@
   };
   // If a saved translation is no longer offered, use the default
   if (!C.TRANSLATIONS.some(t => t.id === state.translation)) state.translation = C.TRANSLATIONS[0].id;
-  let shownAt = 0, ticking = 0, answered = false;
+  let shownAt = 0, ticking = 0, answered = false, shownBonus = -1;
+  let relaxed = store.get("relaxed", false);
+
+  // The speed bonus a question is worth after "secs" seconds.
+  // It steps down evenly: for a medium question +10, +8, +6, +4, +2, then 0.
+  function bonusAt(q, secs) {
+    if (relaxed || state.hinted) return 0;
+    const most = Math.round(C.points[q.level] * C.bonusShare);
+    const stepsLeft = Math.min(C.bonusSteps, Math.max(0, Math.ceil((1 - secs / C.bonusSeconds) * C.bonusSteps)));
+    return Math.round(most * stepsLeft / C.bonusSteps);
+  }
 
   // Mix up a list. "rnd" lets the daily challenge mix the same way all day.
   const shuffle = (a, rnd = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -170,6 +180,7 @@
       $("translation").append(o);
     }
     $("translation").value = state.translation;
+    $("relaxed").checked = relaxed;
     $("trBox").hidden = C.TRANSLATIONS.length < 2;
     $("level").value = state.level;
     renderTopics();
@@ -232,14 +243,23 @@
       box.append(b);
     });
     shownAt = performance.now();
+    shownBonus = -1;
     cancelAnimationFrame(ticking);
-    tick();
+    $("pace").hidden = relaxed;
+    if (!relaxed) tick();
   }
 
-  // The bar at the top shrinks as the speed bonus runs out
+  // The soft bar fades as the speed bonus runs out, and the label
+  // shows what the bonus is worth right now
   function tick() {
-    const left = Math.max(0, 1 - (performance.now() - shownAt) / (C.bonusSeconds * 1000));
+    const secs = (performance.now() - shownAt) / 1000;
+    const left = Math.max(0, 1 - secs / C.bonusSeconds);
     $("timer").style.width = (left * 100) + "%";
+    const b = bonusAt(state.round[state.i], secs);
+    if (b !== shownBonus) {
+      shownBonus = b;
+      $("bonusLabel").textContent = b ? `+${b} speed bonus` : "Take your time";
+    }
     if (left > 0 && !answered && !state.hinted) ticking = requestAnimationFrame(tick);
   }
 
@@ -252,7 +272,7 @@
     const secs = (performance.now() - shownAt) / 1000;
     const full = C.points[q.level];
     const base = state.hinted ? Math.round(full * C.hintShare) : full;
-    const bonus = correct && !state.hinted ? Math.round(full * C.bonusShare * Math.max(0, 1 - secs / C.bonusSeconds)) : 0;
+    const bonus = correct ? bonusAt(q, secs) : 0;
     const gained = correct ? base + bonus : 0;
     state.score += gained;
     state.log.push({ question: q.question, answer: q.answer, chosen: q.choices[n], correct, gained, ref: q.ref, hinted: state.hinted });
@@ -349,6 +369,7 @@
     state.hinted = true;
     cancelAnimationFrame(ticking);
     $("timer").style.width = "0%";
+    $("bonusLabel").textContent = "No speed bonus for this one. Take your time";
     $("hint").textContent = `Open ${r.book} ${r.chapter} again`;
     openReader(r.book, r.chapter, null, "The answer is somewhere in this chapter. Close it when you're ready to answer.");
   }
@@ -410,6 +431,7 @@
   $("home").addEventListener("click", startScreen);
   $("next").addEventListener("click", next);
   $("hint").addEventListener("click", lookItUp);
+  $("relaxed").addEventListener("change", e => { relaxed = e.target.checked; store.set("relaxed", relaxed); });
   $("chapter").addEventListener("click", () => { const r = Bible.parse(state.round[state.i].ref); if (r) openReader(r.book, r.chapter, r); });
   $("rClose").addEventListener("click", closeReader);
   $("rPrev").addEventListener("click", () => stepReader(-1));

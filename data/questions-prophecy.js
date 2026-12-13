@@ -48,7 +48,7 @@ window.QUESTIONS.push(
     ref: "Matthew 4:13-16" },
   { level: "hard", topics: ["prophecy:jesus", "jesus:healing"],
     question: "After Jesus healed many, Matthew quotes Isaiah: “He took up our infirmities and carried our ___.”",
-    answer: "diseases", wrong: ["sins", "sorrows", "burdens"],
+    answer: "diseases", wrong: ["sins", "debts", "burdens"],
     ref: "Matthew 8:16-17" },
   { level: "medium", topics: ["prophecy:jesus"],
     question: "Matthew says Jesus fulfilled the words, “I will open My mouth in ___.”",

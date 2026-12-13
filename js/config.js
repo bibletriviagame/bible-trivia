@@ -10,8 +10,12 @@ window.CONFIG = {
   points: { easy: 10, medium: 20, hard: 30 },
 
   // Speed bonus: answer quickly to earn up to half the points again.
-  // The bonus shrinks to zero over this many seconds.
-  bonusSeconds: 15,
+  // It is never a time limit: after it runs out you still get full
+  // points for a right answer, just no bonus.
+  // The bonus steps down evenly over this many seconds, in this many
+  // steps (20 seconds and 5 steps = it changes every 4 seconds).
+  bonusSeconds: 20,
+  bonusSteps: 5,
   bonusShare: 0.5,
 
   // Daily challenge: how many questions of each level it mixes.
